@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion'
 
-export default function ProductCard({ product, index }) {
+export default function ProductCard({ product, onAdd }) {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -53,7 +53,7 @@ export default function ProductCard({ product, index }) {
           style={{ backgroundImage: `url(${product.img})`, transform: 'translateZ(34px)' }}
         >
           <span className="absolute left-3 top-3 glass rounded-full px-3 py-1 text-xs font-500 text-white/90">
-            {product.tag}
+            🕒 {product.time}
           </span>
           <button className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full glass text-white/80 transition hover:text-peach">
             ♥
@@ -70,9 +70,12 @@ export default function ProductCard({ product, index }) {
           <div className="mt-5 flex items-center justify-between">
             <div>
               <p className="text-[11px] uppercase tracking-wider text-white/40">Цена</p>
-              <p className="font-display text-2xl font-700">{product.price}</p>
+              <p className="font-display text-2xl font-700">{product.price} ₽</p>
             </div>
-            <button className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-peach to-crimson px-5 py-3 font-600 text-ink-900 shadow-[0_8px_24px_rgba(181,26,43,0.4)] transition active:scale-95">
+            <button
+              onClick={() => onAdd?.(product)}
+              className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-peach to-crimson px-5 py-3 font-600 text-ink-900 shadow-[0_8px_24px_rgba(181,26,43,0.4)] transition active:scale-95"
+            >
               В корзину <span className="text-lg leading-none">+</span>
             </button>
           </div>

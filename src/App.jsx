@@ -1,24 +1,67 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import Background from './components/Background'
 import CatalogMenu from './components/CatalogMenu'
 import Hero from './components/Hero'
 import Showcase from './components/Showcase'
 import Catalog from './components/Catalog'
 import Footer from './components/Footer'
+import OrderModal from './components/OrderModal'
 
 export default function App() {
   const [active, setActive] = useState('all')
+  const [cart, setCart] = useState([])
+  const [cartOpen, setCartOpen] = useState(false)
+
+  const addToCart = useCallback((dish) => {
+    setCart((prev) => {
+      const found = prev.find((i) => i.id === dish.id)
+      if (found) {
+        return prev.map((i) => (i.id === dish.id ? { ...i, qty: i.qty + 1 } : i))
+      }
+      return [...prev, { ...dish, qty: 1 }]
+    })
+  }, [])
+
+  const inc = useCallback((id) => {
+    setCart((prev) => prev.map((i) => (i.id === id ? { ...i, qty: i.qty + 1 } : i)))
+  }, [])
+
+  const dec = useCallback((id) => {
+    setCart((prev) =>
+      prev
+        .map((i) => (i.id === id ? { ...i, qty: i.qty - 1 } : i))
+        .filter((i) => i.qty > 0)
+    )
+  }, [])
+
+  const clear = useCallback(() => setCart([]), [])
+
+  const count = cart.reduce((s, i) => s + i.qty, 0)
 
   return (
     <div className="relative min-h-screen">
       <Background />
-      <CatalogMenu active={active} setActive={setActive} />
+      <CatalogMenu
+        active={active}
+        setActive={setActive}
+        cartCount={count}
+        onCartClick={() => setCartOpen(true)}
+      />
       <main>
-        <Hero />
+        <Hero onAdd={addToCart} />
         <Showcase />
-        <Catalog active={active} />
-        <Footer />
+        <Catalog active={active} onAdd={addToCart} />
+        <Footer onOrder={() => setCartOpen(true)} />
       </main>
+
+      <OrderModal
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        items={cart}
+        onInc={inc}
+        onDec={dec}
+        onClear={clear}
+      />
     </div>
   )
 }

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { categories } from '../data/dishes'
 
-export default function CatalogMenu({ active, setActive, cartCount, onCartClick }) {
+export default function CatalogMenu({ active, setActive, cartCount, onCartClick, theme, toggleTheme }) {
   const [open, setOpen] = useState(false)
+  const isDark = theme === 'dark'
 
   return (
     <motion.header
@@ -18,7 +19,9 @@ export default function CatalogMenu({ active, setActive, cartCount, onCartClick 
           <span className="grid h-9 w-9 place-items-center rounded-2xl bg-gradient-to-br from-peach to-crimson font-display text-lg font-800 text-ink-900 shadow-lg">
             N
           </span>
-          <span className="hidden font-display text-lg font-700 tracking-tight sm:block">
+          <span className={`hidden font-display text-lg font-700 tracking-tight sm:block transition-colors duration-500 ${
+            isDark ? 'text-white' : 'text-ink-900'
+          }`}>
             Неаполь
           </span>
           <span className="hidden text-[10px] uppercase tracking-widest text-white/40 sm:block">
@@ -37,15 +40,25 @@ export default function CatalogMenu({ active, setActive, cartCount, onCartClick 
                   setActive(c.id)
                   document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' })
                 }}
-                className={`relative rounded-2xl px-3.5 py-2 text-sm font-500 transition-colors ${
-                  isActive ? 'text-ink-900' : 'text-white/70 hover:text-white'
+                className={`relative rounded-2xl px-3.5 py-2 text-sm font-500 transition-all duration-300 ${
+                  isActive
+                    ? isDark
+                      ? 'text-peach font-bold shadow-sm'
+                      : 'text-ink-900 font-bold'
+                    : isDark
+                      ? 'text-white/70 hover:text-white'
+                      : 'text-ink-900/75 hover:text-ink-900'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="catalogPill"
                     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-2xl bg-white shadow-[0_6px_20px_rgba(255,165,134,0.45)]"
+                    className={`absolute inset-0 rounded-2xl ${
+                      isDark
+                        ? 'bg-[#111827]/90 border border-white/10 shadow-[0_4px_16px_rgba(255,165,134,0.15)]'
+                        : 'bg-white shadow-[0_6px_20px_rgba(0,0,0,0.12)]'
+                    }`}
                   />
                 )}
                 <span className="relative flex items-center gap-1.5">
@@ -58,6 +71,17 @@ export default function CatalogMenu({ active, setActive, cartCount, onCartClick 
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          {/* Theme Toggle Button */}
+          <button
+            onClick={toggleTheme}
+            className={`grid h-10 w-10 place-items-center rounded-2xl glass text-lg transition duration-500 hover:scale-105 ${
+              isDark ? 'text-yellow-400' : 'text-indigo-600'
+            }`}
+            title={isDark ? "Светлая тема" : "Темная тема"}
+          >
+            {isDark ? '☀️' : '🌙'}
+          </button>
+
           <button
             onClick={onCartClick}
             className="relative grid h-10 px-3 place-items-center rounded-2xl bg-gradient-to-br from-peach to-crimson font-600 text-ink-900 transition active:scale-95"
@@ -71,9 +95,12 @@ export default function CatalogMenu({ active, setActive, cartCount, onCartClick 
               )}
             </span>
           </button>
+
           <button
             onClick={() => setOpen((o) => !o)}
-            className="grid h-10 w-10 place-items-center rounded-2xl glass text-white/80 lg:hidden"
+            className={`grid h-10 w-10 place-items-center rounded-2xl glass lg:hidden ${
+              isDark ? 'text-white/80' : 'text-ink-900/80'
+            }`}
           >
             {open ? '✕' : '☰'}
           </button>
@@ -95,8 +122,14 @@ export default function CatalogMenu({ active, setActive, cartCount, onCartClick 
                 setOpen(false)
                 document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' })
               }}
-              className={`rounded-2xl px-3 py-3 text-left text-sm font-500 ${
-                active === c.id ? 'bg-white text-ink-900' : 'text-white/80'
+              className={`rounded-2xl px-3 py-3 text-left text-sm font-500 transition-colors ${
+                active === c.id
+                  ? isDark
+                    ? 'bg-[#111827] text-peach border border-white/10'
+                    : 'bg-white text-ink-900'
+                  : isDark
+                    ? 'text-white/80'
+                    : 'text-ink-900/80'
               }`}
             >
               <span className="mr-2">{c.icon}</span>

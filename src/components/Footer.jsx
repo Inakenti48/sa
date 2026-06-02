@@ -5,7 +5,7 @@ export default function Footer({ onOrder }) {
         <h2 className="font-display text-4xl font-800 sm:text-6xl">
           Голодны? <span className="text-gradient">Закажите</span> вкус Италии
         </h2>
-        <p className="mx-auto mt-4 max-w-md text-white/60">
+        <p className="mx-auto mt-4 max-w-md text-theme-secondary">
           Свежие блюда из печи ресторана «Неаполь» с доставкой за 30 минут.
         </p>
         <button
@@ -15,12 +15,12 @@ export default function Footer({ onOrder }) {
           Оформить заказ
         </button>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/45 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-theme-muted sm:flex-row">
           <span>© 2026 Ristorante Неаполь</span>
           <div className="flex gap-6">
-            <a href="#menu" className="transition hover:text-white">Меню</a>
-            <a href="#" className="transition hover:text-white">О нас</a>
-            <a href="#" className="transition hover:text-white">Контакты</a>
+            <a href="#menu" className="transition hover:text-peach">Меню</a>
+            <a href="#" className="transition hover:text-peach">О нас</a>
+            <a href="#" className="transition hover:text-peach">Контакты</a>
           </div>
         </div>
       </div>

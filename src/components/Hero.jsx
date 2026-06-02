@@ -22,14 +22,14 @@ export default function Hero({ onAdd }) {
       >
         <span className="text-gradient">Неаполь</span>
         <br />
-        <span className="text-white">на вашем столе</span>
+        <span>на вашем столе</span>
       </motion.h1>
 
       <motion.p
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="mt-5 max-w-xl text-center text-base text-white/65 sm:text-lg"
+        className="mt-5 max-w-xl text-center text-base text-theme-secondary sm:text-lg"
       >
         Листайте блюда по кругу, выбирайте любимое и заказывайте в один тап.
         Настоящая Италия в стиле жидкого стекла.

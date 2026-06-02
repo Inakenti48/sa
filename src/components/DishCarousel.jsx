@@ -148,13 +148,13 @@ export default function DishCarousel({ onAdd }) {
             exit={{ opacity: 0, y: -20, filter: 'blur(8px)' }}
             transition={{ duration: 0.35 }}
           >
-            <div className="mb-2 flex items-center justify-center gap-3 text-sm text-white/60">
-              <span className="text-peach">★ {active.rating}</span>
+            <div className="mb-2 flex items-center justify-center gap-3 text-sm text-theme-secondary">
+              <span className="text-peach font-semibold">★ {active.rating}</span>
               <span>·</span>
               <span>{active.time}</span>
             </div>
             <h3 className="font-display text-4xl font-800">{active.name}</h3>
-            <p className="mx-auto mt-3 max-w-sm text-white/65">{active.desc}</p>
+            <p className="mx-auto mt-3 max-w-sm text-theme-secondary">{active.desc}</p>
             <div className="mt-6 flex items-center justify-center gap-4">
               <span className="font-display text-3xl font-700">{active.price} ₽</span>
               <button
@@ -174,13 +174,13 @@ export default function DishCarousel({ onAdd }) {
               key={d.id}
               onClick={() => snapTo(i)}
               className={`h-2 rounded-full transition-all ${
-                i === index ? 'w-7 bg-peach' : 'w-2 bg-white/25 hover:bg-white/50'
+                i === index ? 'w-7 bg-peach' : 'w-2 bg-peach/30 hover:bg-peach/60'
               }`}
               aria-label={`Перейти к блюду ${i + 1}`}
             />
           ))}
         </div>
-        <p className="mt-4 text-xs tracking-widest text-white/40">
+        <p className="mt-4 text-xs tracking-widest text-theme-muted">
           ↔ ЛИСТАЙ ПО КРУГУ ВПРАВО
         </p>
       </div>

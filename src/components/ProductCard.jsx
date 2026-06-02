@@ -63,13 +63,13 @@ export default function ProductCard({ product, onAdd }) {
         <div style={{ transform: 'translateZ(48px)' }} className="px-3 pb-2 pt-4">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-display text-xl font-700 leading-tight">{product.name}</h3>
-            <span className="shrink-0 text-xs text-peach">★ {product.rating}</span>
+            <span className="shrink-0 text-xs text-peach font-semibold">★ {product.rating}</span>
           </div>
-          <p className="mt-1 text-sm text-white/55">{product.desc}</p>
+          <p className="mt-1 text-sm text-theme-secondary">{product.desc}</p>
 
           <div className="mt-5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-white/40">Цена</p>
+              <p className="text-[11px] uppercase tracking-wider text-theme-muted">Цена</p>
               <p className="font-display text-2xl font-700">{product.price} ₽</p>
             </div>
             <button

@@ -11,6 +11,11 @@ export default function App() {
   const [active, setActive] = useState('all')
   const [cart, setCart] = useState([])
   const [cartOpen, setCartOpen] = useState(false)
+  const [theme, setTheme] = useState('dark')
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  }, [])
 
   const addToCart = useCallback((dish) => {
     setCart((prev) => {
@@ -39,13 +44,17 @@ export default function App() {
   const count = cart.reduce((s, i) => s + i.qty, 0)
 
   return (
-    <div className="relative min-h-screen">
-      <Background />
+    <div className={`relative min-h-screen transition-colors duration-700 ${
+      theme === 'dark' ? 'theme-dark' : 'theme-light'
+    }`}>
+      <Background theme={theme} />
       <CatalogMenu
         active={active}
         setActive={setActive}
         cartCount={count}
         onCartClick={() => setCartOpen(true)}
+        theme={theme}
+        toggleTheme={toggleTheme}
       />
       <main>
         <Hero onAdd={addToCart} />

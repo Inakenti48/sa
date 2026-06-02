@@ -18,41 +18,115 @@ html {
 
 body {
   margin: 0;
-  background: #0d1320;
-  color: #f4f1ee;
   font-family: 'Outfit', system-ui, sans-serif;
   overflow-x: hidden;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* Theme classes for body / wrapper */
+.theme-dark {
+  background-color: #0d1320;
+  color: #f4f1ee;
+  --text-primary: #f4f1ee;
+  --text-secondary: rgba(244, 241, 238, 0.65);
+  --text-muted: rgba(244, 241, 238, 0.45);
+}
+
+.theme-light {
+  background-color: #fcfbf9;
+  color: #0d1320;
+  --text-primary: #0d1320;
+  --text-secondary: rgba(13, 19, 32, 0.65);
+  --text-muted: rgba(13, 19, 32, 0.45);
+}
+
+.text-theme-primary { color: var(--text-primary); }
+.text-theme-secondary { color: var(--text-secondary); }
+.text-theme-muted { color: var(--text-muted); }
+
+/* Moving dynamic animated gradients */
+.bg-gradient-animated-dark {
+  background-image: linear-gradient(135deg, #0d1320, #242F49, #541A2E, #161E2F, #384358, #230814);
+  background-size: 400% 400%;
+  animation: beginani 18s ease infinite;
+}
+
+.bg-gradient-animated-light {
+  background-image: linear-gradient(135deg, #ffde6b, #ffba9d, #f9cbd5, #a3e2f7, #c1fcc1, #ffde6b);
+  background-size: 400% 400%;
+  animation: beginani 18s ease infinite;
+}
+
+@keyframes beginani {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 /* Liquid glass surface */
 @layer components {
-  .glass {
+  /* Default/Dark theme glass */
+  .theme-dark .glass {
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.10),
-      rgba(255, 255, 255, 0.02)
+      rgba(255, 255, 255, 0.08),
+      rgba(255, 255, 255, 0.01)
     );
     backdrop-filter: blur(22px) saturate(160%);
     -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+      0 8px 32px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
-  .glass-strong {
+  .theme-dark .glass-strong {
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.16),
-      rgba(255, 255, 255, 0.04)
+      rgba(255, 255, 255, 0.12),
+      rgba(255, 255, 255, 0.03)
     );
     backdrop-filter: blur(34px) saturate(180%);
     -webkit-backdrop-filter: blur(34px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow:
-      0 20px 60px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      0 20px 60px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  /* Light theme glass: white frosty, dark shadow */
+  .theme-light .glass {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.45),
+      rgba(255, 255, 255, 0.15)
+    );
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow:
+      0 8px 32px rgba(31, 38, 135, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .theme-light .glass-strong {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0.25)
+    );
+    backdrop-filter: blur(34px) saturate(150%);
+    -webkit-backdrop-filter: blur(34px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      0 20px 60px rgba(31, 38, 135, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
   /* glossy specular sheen */
@@ -80,8 +154,17 @@ body {
   animation: shimmer 6s linear infinite;
 }
 
+.theme-light .text-gradient {
+  background: linear-gradient(120deg, #B51A2B 0%, #242F49 45%, #B51A2B 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
 ::-webkit-scrollbar { width: 9px; }
-::-webkit-scrollbar-track { background: #0d1320; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(#FFA586, #B51A2B);
   border-radius: 99px;

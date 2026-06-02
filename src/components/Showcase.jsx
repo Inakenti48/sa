@@ -27,7 +27,7 @@ export default function Showcase() {
                 0{i + 1}
               </span>
               <h3 className="relative mt-4 font-display text-4xl font-700">{p.t}</h3>
-              <p className="relative mt-3 max-w-sm text-white/70">{p.s}</p>
+              <p className="relative mt-3 max-w-sm text-theme-secondary">{p.s}</p>
             </div>
           ))}
         </motion.div>

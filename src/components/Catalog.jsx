@@ -14,7 +14,7 @@ export default function Catalog({ active, onAdd }) {
             Выбирайте любимое
           </h2>
         </div>
-        <p className="max-w-xs text-sm text-white/55">
+        <p className="max-w-xs text-sm text-theme-secondary">
           {list.length} блюд · каждая карточка реагирует на скролл и движение курсора
         </p>
       </div>

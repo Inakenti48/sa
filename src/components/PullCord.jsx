@@ -107,7 +107,7 @@ export default function PullCord({ theme, toggleTheme }) {
 
       {/* Guide label */}
       <span className="mt-4 text-[9px] font-700 uppercase tracking-widest text-theme-muted writing-mode-vertical" style={{ writingMode: 'vertical-rl' }}>
-        ТЯНИ ИЛИ КЛИКНИ НА ЛАМПУ
+        КЛИКНИ ДЛЯ СМЕНЫ РЕЖИМА
       </span>
     </div>
   )

@@ -4,7 +4,8 @@ import { gsap } from 'gsap'
 import { dishes } from '../data/dishes'
 
 export default function DishCarousel({ onAdd, onSelectDish }) {
-  const n = dishes.length
+  const pizzaDishes = dishes.filter(d => d.cat === 'pizza')
+  const n = pizzaDishes.length
   const theta = 360 / n
 
   const [isMobile, setIsMobile] = useState(false)
@@ -230,7 +231,7 @@ export default function DishCarousel({ onAdd, onSelectDish }) {
     }
   }, [])
 
-  const active = dishes[index]
+  const active = pizzaDishes[index]
 
   return (
     <div className="relative w-full select-none" ref={containerRef}>
@@ -270,7 +271,7 @@ export default function DishCarousel({ onAdd, onSelectDish }) {
             height: isMobile ? '180px' : '300px',
           }}
         >
-          {dishes.map((d, i) => {
+          {pizzaDishes.map((d, i) => {
             const isActive = i === index
             return (
               <div
@@ -385,7 +386,7 @@ export default function DishCarousel({ onAdd, onSelectDish }) {
 
         {/* dots */}
         <div className="mt-7 flex items-center justify-center gap-2">
-          {dishes.map((d, i) => (
+          {pizzaDishes.map((d, i) => (
             <button
               key={d.id}
               onClick={() => snapToIndex(i)}

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import ProductCard from './ProductCard'
 import { dishes } from '../data/dishes'
 
-export default function Catalog({ active, onAdd }) {
+export default function Catalog({ active, onAdd, onSelectDish }) {
   const list = active === 'all' ? dishes : dishes.filter((p) => p.cat === active)
 
   return (
@@ -30,7 +30,7 @@ export default function Catalog({ active, onAdd }) {
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.4 }}
             >
-              <ProductCard product={p} onAdd={onAdd} />
+              <ProductCard product={p} onAdd={onAdd} onSelect={onSelectDish} />
             </motion.div>
           ))}
         </AnimatePresence>

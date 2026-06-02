@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import DishCarousel from './DishCarousel'
 
-export default function Hero({ onAdd }) {
+export default function Hero({ onAdd, onSelectDish }) {
   return (
     <section id="top" className="relative flex min-h-screen flex-col items-center justify-center px-5 pt-28 pb-16">
       <motion.span
@@ -41,7 +41,7 @@ export default function Hero({ onAdd }) {
         transition={{ delay: 0.5, duration: 0.7 }}
         className="mt-10 w-full max-w-3xl"
       >
-        <DishCarousel onAdd={onAdd} />
+        <DishCarousel onAdd={onAdd} onSelectDish={onSelectDish} />
       </motion.div>
     </section>
   )

@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion'
 
-export default function ProductCard({ product, onAdd }) {
+export default function ProductCard({ product, onAdd, onSelect }) {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -39,8 +39,9 @@ export default function ProductCard({ product, onAdd }) {
           mx.set(0)
           my.set(0)
         }}
+        onClick={() => onSelect?.(product)}
         style={{ rotateY, rotateX: rotateXm, transformStyle: 'preserve-3d' }}
-        className="glass-strong liquid-sheen group relative overflow-hidden rounded-[34px] p-3"
+        className="glass-strong liquid-sheen group relative overflow-hidden rounded-[34px] p-3 cursor-pointer"
       >
         {/* moving glare */}
         <motion.div
@@ -55,7 +56,12 @@ export default function ProductCard({ product, onAdd }) {
           <span className="absolute left-3 top-3 glass rounded-full px-3 py-1 text-xs font-500 text-white/90">
             🕒 {product.time}
           </span>
-          <button className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full glass text-white/80 transition hover:text-peach">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+            }}
+            className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full glass text-white/80 transition hover:text-peach"
+          >
             ♥
           </button>
         </div>
@@ -73,7 +79,10 @@ export default function ProductCard({ product, onAdd }) {
               <p className="font-display text-2xl font-700">{product.price} ₽</p>
             </div>
             <button
-              onClick={() => onAdd?.(product)}
+              onClick={(e) => {
+                e.stopPropagation()
+                onAdd?.(product)
+              }}
               className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-peach to-crimson px-5 py-3 font-600 text-ink-900 shadow-[0_8px_24px_rgba(181,26,43,0.4)] transition active:scale-95"
             >
               В корзину <span className="text-lg leading-none">+</span>

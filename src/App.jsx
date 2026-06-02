@@ -8,12 +8,14 @@ import Catalog from './components/Catalog'
 import Footer from './components/Footer'
 import OrderModal from './components/OrderModal'
 import PullCord from './components/PullCord'
+import DishDetailModal from './components/DishDetailModal'
 
 export default function App() {
   const [active, setActive] = useState('all')
   const [cart, setCart] = useState([])
   const [cartOpen, setCartOpen] = useState(false)
   const [theme, setTheme] = useState('dark')
+  const [selectedDish, setSelectedDish] = useState(null)
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
@@ -60,10 +62,10 @@ export default function App() {
         toggleTheme={toggleTheme}
       />
       <main>
-        <Hero onAdd={addToCart} />
+        <Hero onAdd={addToCart} onSelectDish={setSelectedDish} />
         <Showcase />
         <CatalogAccordion active={active} setActive={setActive} />
-        <Catalog active={active} onAdd={addToCart} />
+        <Catalog active={active} onAdd={addToCart} onSelectDish={setSelectedDish} />
         <Footer onOrder={() => setCartOpen(true)} />
       </main>
 
@@ -74,6 +76,12 @@ export default function App() {
         onInc={inc}
         onDec={dec}
         onClear={clear}
+      />
+
+      <DishDetailModal
+        product={selectedDish}
+        onClose={() => setSelectedDish(null)}
+        onAdd={addToCart}
       />
     </div>
   )

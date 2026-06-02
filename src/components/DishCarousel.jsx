@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { gsap } from 'gsap'
 import { dishes } from '../data/dishes'
 
-export default function DishCarousel({ onAdd }) {
+export default function DishCarousel({ onAdd, onSelectDish }) {
   const n = dishes.length
   const theta = 360 / n
 
@@ -287,7 +287,14 @@ export default function DishCarousel({ onAdd }) {
                     opacity: isActive ? 1 : 0.45,
                   }}
                   transition={{ type: 'spring', stiffness: 150, damping: 20 }}
-                  className="relative"
+                  className="relative cursor-pointer"
+                  onClick={() => {
+                    if (isActive) {
+                      onSelectDish?.(d)
+                    } else {
+                      snapToIndex(i)
+                    }
+                  }}
                   style={{
                     width: isMobile ? '160px' : '280px',
                     height: isMobile ? '160px' : '280px',
@@ -351,8 +358,18 @@ export default function DishCarousel({ onAdd }) {
                 <span>·</span>
                 <span>{active.time}</span>
               </div>
-              <h3 className="font-display text-4xl font-800">{active.name}</h3>
-              <p className="mx-auto mt-3 max-w-sm text-theme-secondary">{active.desc}</p>
+              <h3
+                onClick={() => onSelectDish?.(active)}
+                className="font-display text-4xl font-800 cursor-pointer hover:text-peach transition-colors duration-200"
+              >
+                {active.name}
+              </h3>
+              <p
+                onClick={() => onSelectDish?.(active)}
+                className="mx-auto mt-3 max-w-sm text-theme-secondary cursor-pointer hover:text-white transition-colors duration-200"
+              >
+                {active.desc}
+              </p>
               <div className="mt-6 flex items-center justify-center gap-4">
                 <span className="font-display text-3xl font-700">{active.price} ₽</span>
                 <button

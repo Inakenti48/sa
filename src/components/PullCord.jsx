@@ -13,8 +13,8 @@ export default function PullCord({ theme, toggleTheme }) {
   // Spring-based elastic cord wire stretching
   const springY = useSpring(dragY, { stiffness: 350, damping: 14 })
 
-  // Cord line height expands as you pull (made base length 560px for an exceptionally long designer pendant!)
-  const cordHeight = useTransform(springY, (y) => 560 + y * 1.6)
+  // Cord line height expands as you pull (made base length 680px for an exceptionally long designer pendant!)
+  const cordHeight = useTransform(springY, (y) => 680 + y * 1.6)
 
   // Mouse hover sway tracking
   const mouseSwayRotate = useMotionValue(0)

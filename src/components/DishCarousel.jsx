@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValue, animate } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { gsap } from 'gsap'
 import { dishes } from '../data/dishes'
 
 export default function DishCarousel({ onAdd }) {
@@ -7,62 +8,176 @@ export default function DishCarousel({ onAdd }) {
   const theta = 360 / n
   const radius = 340
 
-  const rotation = useMotionValue(0)
+  const containerRef = useRef(null)
+  const ringRef = useRef(null)
   const [index, setIndex] = useState(0)
-  const drag = useRef({ active: false, startX: 0, base: 0 })
 
-  // keep index in sync with rotation (mod n)
-  function syncIndex(rot) {
+  // Keep a mutable state object for GSAP targeting to avoid state-trigger overhead
+  const state = useRef({
+    rotation: 0,
+    isDragging: false,
+    startX: 0,
+    baseRot: 0,
+    velocity: 0,
+    lastX: 0,
+    lastTime: 0,
+    hoverPaused: false,
+  })
+
+  // Keep GSAP Tween ref for continuous auto rotation
+  const autoTween = useRef(null)
+
+  function getIndexForRotation(rot) {
     const raw = Math.round(-rot / theta)
-    const i = ((raw % n) + n) % n
-    setIndex(i)
+    return ((raw % n) + n) % n
   }
 
-  function snapTo(targetIndex) {
-    const target = -targetIndex * theta
-    animate(rotation, target, { type: 'spring', stiffness: 120, damping: 20 })
+  // Animates the ring rotation to the target index smoothly
+  function snapToIndex(targetIndex) {
+    const currentRot = state.current.rotation
+    const baseTarget = -targetIndex * theta
+    // Calculate direct shortest rotation mapping
+    const currentModulo = Math.round(currentRot / 360) * 360
+    let targetRot = currentModulo + (baseTarget % 360)
+
+    if (targetRot - currentRot > 180) targetRot -= 360
+    if (targetRot - currentRot < -180) targetRot += 360
+
+    if (autoTween.current) autoTween.current.kill()
+
+    autoTween.current = gsap.to(state.current, {
+      rotation: targetRot,
+      duration: 0.85,
+      ease: 'power2.out',
+      onUpdate: () => {
+        if (ringRef.current) {
+          gsap.set(ringRef.current, { rotateY: state.current.rotation })
+        }
+        setIndex(getIndexForRotation(state.current.rotation))
+      },
+      onComplete: () => {
+        // Resume slow auto scroll after snapping if pointer is not hovering
+        if (!state.current.hoverPaused && !state.current.isDragging) {
+          startAutoScroll()
+        }
+      }
+    })
+  }
+
+  // Starts the slow background rotation
+  function startAutoScroll() {
+    if (state.current.isDragging) return
+    if (autoTween.current) autoTween.current.kill()
+
+    autoTween.current = gsap.to(state.current, {
+      rotation: '-=360',
+      duration: 40, // 40 seconds per revolution
+      ease: 'none',
+      repeat: -1,
+      onUpdate: () => {
+        if (ringRef.current) {
+          gsap.set(ringRef.current, { rotateY: state.current.rotation })
+        }
+        setIndex(getIndexForRotation(state.current.rotation))
+      }
+    })
+
+    if (state.current.hoverPaused) {
+      autoTween.current.pause()
+    }
+  }
+
+  function pauseAutoScroll() {
+    state.current.hoverPaused = true
+    if (autoTween.current && !state.current.isDragging) {
+      autoTween.current.pause()
+    }
+  }
+
+  function resumeAutoScroll() {
+    state.current.hoverPaused = false
+    if (!state.current.isDragging) {
+      if (autoTween.current) {
+        autoTween.current.play()
+      } else {
+        startAutoScroll()
+      }
+    }
   }
 
   function go(dir) {
-    const raw = Math.round(-rotation.get() / theta) + dir
-    animate(rotation, -raw * theta, { type: 'spring', stiffness: 120, damping: 20 })
-    setIndex(((raw % n) + n) % n)
+    const curIndex = getIndexForRotation(state.current.rotation)
+    const nextIndex = ((curIndex + dir % n) + n) % n
+    snapToIndex(nextIndex)
   }
 
-  // pointer / swipe handling — swipe right rotates dishes in a circle
+  // Dragging and inertia calculation
   function onPointerDown(e) {
-    drag.current = { active: true, startX: e.clientX, base: rotation.get() }
+    state.current.isDragging = true
+    state.current.startX = e.clientX
+    state.current.baseRot = state.current.rotation
+    state.current.lastX = e.clientX
+    state.current.lastTime = Date.now()
+    state.current.velocity = 0
+
+    if (autoTween.current) autoTween.current.kill()
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
+
   function onPointerMove(e) {
-    if (!drag.current.active) return
-    const dx = e.clientX - drag.current.startX
-    const next = drag.current.base + dx * 0.35
-    rotation.set(next)
-    syncIndex(next)
-  }
-  function onPointerUp() {
-    if (!drag.current.active) return
-    drag.current.active = false
-    const raw = Math.round(-rotation.get() / theta)
-    animate(rotation, -raw * theta, { type: 'spring', stiffness: 140, damping: 22 })
-    setIndex(((raw % n) + n) % n)
+    if (!state.current.isDragging) return
+    const dx = e.clientX - state.current.startX
+    const targetRot = state.current.baseRot + dx * 0.28
+
+    const now = Date.now()
+    const dt = now - state.current.lastTime
+    if (dt > 0) {
+      state.current.velocity = (e.clientX - state.current.lastX) / dt
+    }
+    state.current.lastX = e.clientX
+    state.current.lastTime = now
+
+    state.current.rotation = targetRot
+    if (ringRef.current) {
+      gsap.set(ringRef.current, { rotateY: targetRot })
+    }
+    setIndex(getIndexForRotation(targetRot))
   }
 
-  // keyboard arrows
+  function onPointerUp() {
+    if (!state.current.isDragging) return
+    state.current.isDragging = false
+
+    const currentRot = state.current.rotation
+    const vel = state.current.velocity
+    // Determine snap offset based on release speed (momentum)
+    const direction = vel > 0.1 ? -1 : vel < -0.1 ? 1 : 0
+
+    const baseIndex = getIndexForRotation(currentRot)
+    const targetIndex = ((baseIndex + direction % n) + n) % n
+
+    snapToIndex(targetIndex)
+  }
+
   useEffect(() => {
+    startAutoScroll()
+
     const h = (e) => {
       if (e.key === 'ArrowRight') go(1)
       if (e.key === 'ArrowLeft') go(-1)
     }
     window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
+
+    return () => {
+      window.removeEventListener('keydown', h)
+      if (autoTween.current) autoTween.current.kill()
+    }
   }, [])
 
   const active = dishes[index]
 
   return (
-    <div className="relative w-full select-none">
+    <div className="relative w-full select-none" ref={containerRef}>
       {/* glowing plate halo */}
       <div className="pointer-events-none absolute left-1/2 top-[150px] -z-10 h-[360px] w-[360px] -translate-x-1/2 rounded-full bg-gradient-to-br from-peach/40 to-crimson/40 blur-[90px]" />
 
@@ -74,13 +189,16 @@ export default function DishCarousel({ onAdd }) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerLeave={onPointerUp}
+        onMouseEnter={pauseAutoScroll}
+        onMouseLeave={resumeAutoScroll}
       >
-        <motion.div
+        <div
+          ref={ringRef}
           className="absolute left-1/2 top-[60px] h-[300px] w-[300px]"
           style={{
             transformStyle: 'preserve-3d',
-            rotateY: rotation,
             x: '-50%',
+            transform: `rotateY(${state.current.rotation}deg)`
           }}
         >
           {dishes.map((d, i) => {
@@ -100,7 +218,7 @@ export default function DishCarousel({ onAdd }) {
                     opacity: isActive ? 1 : 0.45,
                   }}
                   transition={{ type: 'spring', stiffness: 150, damping: 20 }}
-                  className="relative h-[300px] w-[300px]"
+                  className="relative h-[280px] w-[280px]"
                 >
                   <div
                     className={`h-full w-full rounded-full bg-cover bg-center shadow-2xl ${
@@ -119,18 +237,24 @@ export default function DishCarousel({ onAdd }) {
               </div>
             )
           })}
-        </motion.div>
+        </div>
 
-        {/* arrows */}
+        {/* navigation arrows */}
         <button
-          onClick={() => go(-1)}
+          onClick={(e) => {
+            e.stopPropagation()
+            go(-1)
+          }}
           className="absolute left-2 top-1/2 z-20 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full glass-strong text-xl text-white/90 transition hover:text-peach sm:left-6"
           aria-label="Предыдущее блюдо"
         >
           ‹
         </button>
         <button
-          onClick={() => go(1)}
+          onClick={(e) => {
+            e.stopPropagation()
+            go(1)
+          }}
           className="absolute right-2 top-1/2 z-20 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full glass-strong text-xl text-white/90 transition hover:text-peach sm:right-6"
           aria-label="Следующее блюдо"
         >
@@ -141,30 +265,32 @@ export default function DishCarousel({ onAdd }) {
       {/* active dish info — changes as plates circle */}
       <div className="relative mx-auto mt-2 max-w-md px-4 text-center">
         <AnimatePresence mode="wait">
-          <motion.div
-            key={active.id}
-            initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -20, filter: 'blur(8px)' }}
-            transition={{ duration: 0.35 }}
-          >
-            <div className="mb-2 flex items-center justify-center gap-3 text-sm text-theme-secondary">
-              <span className="text-peach font-semibold">★ {active.rating}</span>
-              <span>·</span>
-              <span>{active.time}</span>
-            </div>
-            <h3 className="font-display text-4xl font-800">{active.name}</h3>
-            <p className="mx-auto mt-3 max-w-sm text-theme-secondary">{active.desc}</p>
-            <div className="mt-6 flex items-center justify-center gap-4">
-              <span className="font-display text-3xl font-700">{active.price} ₽</span>
-              <button
-                onClick={() => onAdd?.(active)}
-                className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-peach to-crimson px-6 py-3.5 font-600 text-ink-900 shadow-[0_10px_30px_rgba(181,26,43,0.45)] transition active:scale-95"
-              >
-                В корзину <span className="text-lg leading-none">+</span>
-              </button>
-            </div>
-          </motion.div>
+          {active && (
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -20, filter: 'blur(8px)' }}
+              transition={{ duration: 0.35 }}
+            >
+              <div className="mb-2 flex items-center justify-center gap-3 text-sm text-theme-secondary">
+                <span className="text-peach font-semibold">★ {active.rating}</span>
+                <span>·</span>
+                <span>{active.time}</span>
+              </div>
+              <h3 className="font-display text-4xl font-800">{active.name}</h3>
+              <p className="mx-auto mt-3 max-w-sm text-theme-secondary">{active.desc}</p>
+              <div className="mt-6 flex items-center justify-center gap-4">
+                <span className="font-display text-3xl font-700">{active.price} ₽</span>
+                <button
+                  onClick={() => onAdd?.(active)}
+                  className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-peach to-crimson px-6 py-3.5 font-600 text-ink-900 shadow-[0_10px_30px_rgba(181,26,43,0.45)] transition active:scale-95"
+                >
+                  В корзину <span className="text-lg leading-none">+</span>
+                </button>
+              </div>
+            </motion.div>
+          )}
         </AnimatePresence>
 
         {/* dots */}
@@ -172,7 +298,7 @@ export default function DishCarousel({ onAdd }) {
           {dishes.map((d, i) => (
             <button
               key={d.id}
-              onClick={() => snapTo(i)}
+              onClick={() => snapToIndex(i)}
               className={`h-2 rounded-full transition-all ${
                 i === index ? 'w-7 bg-peach' : 'w-2 bg-peach/30 hover:bg-peach/60'
               }`}
@@ -181,7 +307,7 @@ export default function DishCarousel({ onAdd }) {
           ))}
         </div>
         <p className="mt-4 text-xs tracking-widest text-theme-muted">
-          ↔ ЛИСТАЙ ПО КРУГУ ВПРАВО
+          ↔ АВТОПРОКРУТКА GSAP · НАВЕДИТЕ ДЛЯ ПАУЗЫ · ТАП / СВАЙП
         </p>
       </div>
     </div>

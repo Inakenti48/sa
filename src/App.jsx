@@ -7,6 +7,7 @@ import Showcase from './components/Showcase'
 import Catalog from './components/Catalog'
 import Footer from './components/Footer'
 import OrderModal from './components/OrderModal'
+import PullCord from './components/PullCord'
 
 export default function App() {
   const [active, setActive] = useState('all')
@@ -49,6 +50,7 @@ export default function App() {
       theme === 'dark' ? 'theme-dark' : 'theme-light'
     }`}>
       <Background theme={theme} />
+      <PullCord theme={theme} toggleTheme={toggleTheme} />
       <CatalogMenu
         active={active}
         setActive={setActive}

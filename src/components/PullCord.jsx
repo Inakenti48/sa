@@ -1,5 +1,5 @@
 import { motion, useMotionValue, useTransform, useSpring, animate } from 'framer-motion'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 
 export default function PullCord({ theme, toggleTheme }) {
   const isDark = theme === 'dark'
@@ -13,12 +13,28 @@ export default function PullCord({ theme, toggleTheme }) {
   // Spring-based elastic cord wire stretching
   const springY = useSpring(dragY, { stiffness: 350, damping: 14 })
 
-  // Cord line height expands as you pull (made base length 450px for longer vertical reach!)
-  const cordHeight = useTransform(springY, (y) => 450 + y * 1.6)
+  // Cord line height expands as you pull (made base length 560px for an exceptionally long designer pendant!)
+  const cordHeight = useTransform(springY, (y) => 560 + y * 1.6)
 
   // Mouse hover sway tracking
   const mouseSwayRotate = useMotionValue(0)
   const springSway = useSpring(mouseSwayRotate, { stiffness: 120, damping: 12 })
+
+  // Idle wind sway tracking (gentle persistent ambient swaying)
+  const windSway = useMotionValue(0)
+
+  useEffect(() => {
+    // Start continuous gentle background swing like warm summer wind
+    const controls = animate(windSway, [-3, 3, -3], {
+      ease: 'easeInOut',
+      duration: 5.5, // extremely slow and smooth 5.5s oscillation
+      repeat: Infinity,
+    })
+    return () => controls.stop()
+  }, [])
+
+  // Combine both proximity sway and background wind sway for max physics realism
+  const combinedSway = useTransform([springSway, windSway], ([sway, wind]) => sway + wind)
 
   function onDragStart() {
     isDraggingRef.current = true
@@ -115,7 +131,7 @@ export default function PullCord({ theme, toggleTheme }) {
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
         onClick={handleToggleClick}
-        style={{ y: dragY, rotate: springSway }}
+        style={{ y: dragY, rotate: combinedSway }}
         className="pointer-events-auto flex flex-col items-center cursor-pointer group -mt-1 origin-top"
       >
         {/* DBH Pendant Designer Lamp Container (widened to 240px to fit volumetric light cone) */}

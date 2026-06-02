@@ -10,11 +10,15 @@ export default function PullCord({ theme, toggleTheme }) {
   const dragY = useMotionValue(0)
   const isDraggingRef = useRef(false)
 
-  // Elastic spring to make the cord wire bend and snap like rubber/metal cord!
+  // Spring-based elastic cord wire stretching
   const springY = useSpring(dragY, { stiffness: 350, damping: 14 })
 
-  // Cord line height expands as you pull (made base length 240px!)
-  const cordHeight = useTransform(springY, (y) => 240 + y)
+  // Cord line height expands as you pull (made base length 340px for longer vertical reach!)
+  const cordHeight = useTransform(springY, (y) => 340 + y)
+
+  // Mouse hover sway tracking
+  const mouseSwayRotate = useMotionValue(0)
+  const springSway = useSpring(mouseSwayRotate, { stiffness: 120, damping: 12 })
 
   function onDragStart() {
     isDraggingRef.current = true
@@ -23,15 +27,13 @@ export default function PullCord({ theme, toggleTheme }) {
   function onDragEnd(event, info) {
     isDraggingRef.current = false
     if (info.offset.y > 45) {
-      // Pulled threshold exceeded! Trigger theme switch
       setPulled(true)
       toggleTheme()
-      // Snap back animation helper
       setTimeout(() => setPulled(false), 450)
     }
   }
 
-  // Auto pull animation triggered on click
+  // Auto pull animation triggered on click/tap
   function handleToggleClick() {
     if (animating || isDraggingRef.current) return
     setAnimating(true)
@@ -43,7 +45,6 @@ export default function PullCord({ theme, toggleTheme }) {
       stiffness: 280,
       damping: 12,
       onComplete: () => {
-        // Toggle the mode at the peak extension
         toggleTheme()
 
         // Stage 2: Snaps/recoils back elastic-style to 0
@@ -60,13 +61,39 @@ export default function PullCord({ theme, toggleTheme }) {
     })
   }
 
+  // Tracks cursor position and sways the lamp in that direction!
+  function handleMouseMove(e) {
+    if (isDraggingRef.current || animating) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    // Calculate cursor offset relative to horizontal center of container (width 240px)
+    const centerX = rect.left + rect.width / 2
+    const offsetX = e.clientX - centerX
+    // Map offset to rotation (max 18 degrees swing)
+    const targetRotation = (offsetX / (rect.width / 2)) * 18
+    mouseSwayRotate.set(targetRotation)
+  }
+
+  // Softly returns the lamp to static 0 center when cursor leaves
+  function handleMouseLeave() {
+    if (isDraggingRef.current || animating) return
+    animate(mouseSwayRotate, 0, {
+      type: 'spring',
+      stiffness: 100,
+      damping: 10,
+    })
+  }
+
   return (
-    <div className="fixed top-0 right-6 z-[90] flex flex-col items-center select-none pointer-events-none md:right-10">
+    <div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="fixed top-0 left-6 z-[90] flex flex-col items-center select-none pointer-events-auto w-[240px] md:left-10"
+    >
       {/* String/wire leading to the DBH Pendant */}
       <svg
         width="4"
         style={{ height: cordHeight }}
-        className="transition-all duration-75"
+        className="transition-all duration-75 pointer-events-none"
       >
         <motion.line
           x1="2"
@@ -88,8 +115,8 @@ export default function PullCord({ theme, toggleTheme }) {
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
         onClick={handleToggleClick}
-        style={{ y: dragY }}
-        className="pointer-events-auto flex flex-col items-center cursor-pointer group -mt-1"
+        style={{ y: dragY, rotate: springSway }}
+        className="pointer-events-auto flex flex-col items-center cursor-pointer group -mt-1 origin-top"
       >
         {/* DBH Pendant Designer Lamp Container (widened to 240px to fit volumetric light cone) */}
         <motion.div

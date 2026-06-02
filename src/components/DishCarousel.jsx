@@ -306,9 +306,6 @@ export default function DishCarousel({ onAdd }) {
             />
           ))}
         </div>
-        <p className="mt-4 text-xs tracking-widest text-theme-muted">
-          ↔ АВТОПРОКРУТКА GSAP · НАВЕДИТЕ ДЛЯ ПАУЗЫ · ТАП / СВАЙП
-        </p>
       </div>
     </div>
   )

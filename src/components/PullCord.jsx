@@ -131,11 +131,6 @@ export default function PullCord({ theme, toggleTheme }) {
           {svgIcon(isDark, pulled)}
         </motion.div>
       </motion.div>
-
-      {/* Guide label */}
-      <span className="text-[9px] font-700 uppercase tracking-widest text-theme-muted writing-mode-vertical" style={{ writingMode: 'vertical-rl' }}>
-        КЛИКНИ ДЛЯ СМЕНЫ РЕЖИМА
-      </span>
     </div>
   )
 }

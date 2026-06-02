@@ -1,19 +1,27 @@
-import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion'
-import { useState } from 'react'
+import { motion, useMotionValue, useTransform, useSpring, animate } from 'framer-motion'
+import { useState, useRef } from 'react'
 
 export default function PullCord({ theme, toggleTheme }) {
   const isDark = theme === 'dark'
   const [pulled, setPulled] = useState(false)
+  const [animating, setAnimating] = useState(false)
 
   // Drag coordinates and dynamics
   const dragY = useMotionValue(0)
+  const isDraggingRef = useRef(false)
+
   // Elastic spring to make the cord wire bend and snap like rubber/metal cord!
   const springY = useSpring(dragY, { stiffness: 350, damping: 14 })
 
-  // Cord line height expands as you pull
-  const cordHeight = useTransform(springY, (y) => 120 + y)
+  // Cord line height expands as you pull (made base length 240px instead of 120px!)
+  const cordHeight = useTransform(springY, (y) => 240 + y)
+
+  function onDragStart() {
+    isDraggingRef.current = true
+  }
 
   function onDragEnd(event, info) {
+    isDraggingRef.current = false
     if (info.offset.y > 45) {
       // Pulled threshold exceeded! Trigger theme switch
       setPulled(true)
@@ -23,17 +31,48 @@ export default function PullCord({ theme, toggleTheme }) {
     }
   }
 
+  // Auto pull animation triggered on click
+  function handleToggleClick() {
+    if (animating || isDraggingRef.current) return
+    setAnimating(true)
+    setPulled(true)
+
+    // Stage 1: Auto pull down to 70px
+    animate(dragY, 70, {
+      type: 'spring',
+      stiffness: 280,
+      damping: 12,
+      onComplete: () => {
+        // Toggle the mode at the peak extension
+        toggleTheme()
+
+        // Stage 2: Snaps/recoils back elastic-style to 0
+        animate(dragY, 0, {
+          type: 'spring',
+          stiffness: 320,
+          damping: 10,
+          onComplete: () => {
+            setPulled(false)
+            setAnimating(false)
+          }
+        })
+      }
+    })
+  }
+
   return (
     <div className="fixed top-0 right-6 z-[90] flex flex-col items-center select-none pointer-events-none md:right-10">
       {/* Interactive pulling assembly */}
       <motion.div
         drag="y"
-        dragConstraints={{ top: 0, bottom: 80 }}
+        dragConstraints={{ top: 0, bottom: 85 }}
         dragElastic={0.4}
         dragTransition={{ bounceStiffness: 400, bounceDamping: 18 }}
+        onDragStart={onDragStart}
         onDragEnd={onDragEnd}
+        onClick={handleToggleClick}
         style={{ y: dragY }}
-        className="pointer-events-auto flex flex-col items-center cursor-row-resize group"
+        className="pointer-events-auto flex flex-col items-center cursor-pointer group"
       >
         {/* String/wire leading to the DBH Pendant */}
         <svg
@@ -68,18 +107,13 @@ export default function PullCord({ theme, toggleTheme }) {
 
       {/* Guide label */}
       <span className="mt-4 text-[9px] font-700 uppercase tracking-widest text-theme-muted writing-mode-vertical" style={{ writingMode: 'vertical-rl' }}>
-        ТЯНИ ДЛЯ СМЕНЫ ТЕМЫ
+        ТЯНИ ИЛИ КЛИКНИ НА ЛАМПУ
       </span>
     </div>
   )
 }
 
 function svgIcon(isDark, pulled) {
-  // Glow filter and shadow intensity depends on active state
-  const bulbGlow = isDark
-    ? 'rgba(255, 165, 134, 0.8)'
-    : 'rgba(255, 255, 255, 0.25)'
-
   return (
     <svg
       width="74"

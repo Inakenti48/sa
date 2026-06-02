@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import Background from './components/Background'
 import CatalogMenu from './components/CatalogMenu'
+import CatalogAccordion from './components/CatalogAccordion'
 import Hero from './components/Hero'
 import Showcase from './components/Showcase'
 import Catalog from './components/Catalog'
@@ -59,6 +60,7 @@ export default function App() {
       <main>
         <Hero onAdd={addToCart} />
         <Showcase />
+        <CatalogAccordion active={active} setActive={setActive} />
         <Catalog active={active} onAdd={addToCart} />
         <Footer onOrder={() => setCartOpen(true)} />
       </main>

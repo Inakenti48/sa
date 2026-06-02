@@ -6,7 +6,19 @@ import { dishes } from '../data/dishes'
 export default function DishCarousel({ onAdd }) {
   const n = dishes.length
   const theta = 360 / n
-  const radius = 340
+
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  const radius = isMobile ? 180 : 340
 
   const containerRef = useRef(null)
   const ringRef = useRef(null)
@@ -223,12 +235,22 @@ export default function DishCarousel({ onAdd }) {
   return (
     <div className="relative w-full select-none" ref={containerRef}>
       {/* glowing plate halo */}
-      <div className="pointer-events-none absolute left-1/2 top-[150px] -z-10 h-[360px] w-[360px] -translate-x-1/2 rounded-full bg-gradient-to-br from-peach/40 to-crimson/40 blur-[90px]" />
+      <div
+        className="pointer-events-none absolute left-1/2 -z-10 -translate-x-1/2 rounded-full bg-gradient-to-br from-peach/40 to-crimson/40 blur-[90px]"
+        style={{
+          top: isMobile ? '100px' : '150px',
+          width: isMobile ? '220px' : '360px',
+          height: isMobile ? '220px' : '360px',
+        }}
+      />
 
       {/* 3D circular ring */}
       <div
-        className="relative mx-auto h-[420px] w-full cursor-grab touch-none active:cursor-grabbing"
-        style={{ perspective: '1200px' }}
+        className="relative mx-auto w-full cursor-grab touch-none active:cursor-grabbing"
+        style={{
+          perspective: '1200px',
+          height: isMobile ? '250px' : '420px',
+        }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -238,11 +260,14 @@ export default function DishCarousel({ onAdd }) {
       >
         <div
           ref={ringRef}
-          className="absolute left-1/2 top-[60px] h-[300px] w-[300px]"
+          className="absolute left-1/2"
           style={{
             transformStyle: 'preserve-3d',
             x: '-50%',
-            transform: `rotateY(${state.current.rotation}deg)`
+            transform: `rotateY(${state.current.rotation}deg)`,
+            top: isMobile ? '35px' : '60px',
+            width: isMobile ? '180px' : '300px',
+            height: isMobile ? '180px' : '300px',
           }}
         >
           {dishes.map((d, i) => {
@@ -262,7 +287,11 @@ export default function DishCarousel({ onAdd }) {
                     opacity: isActive ? 1 : 0.45,
                   }}
                   transition={{ type: 'spring', stiffness: 150, damping: 20 }}
-                  className="relative h-[280px] w-[280px]"
+                  className="relative"
+                  style={{
+                    width: isMobile ? '160px' : '280px',
+                    height: isMobile ? '160px' : '280px',
+                  }}
                 >
                   <div
                     className={`h-full w-full rounded-full bg-cover bg-center shadow-2xl ${
@@ -271,8 +300,8 @@ export default function DishCarousel({ onAdd }) {
                     style={{
                       backgroundImage: `url(${d.img})`,
                       boxShadow: isActive
-                        ? '0 30px 70px rgba(181,26,43,0.5), inset 0 2px 12px rgba(255,255,255,0.3)'
-                        : '0 12px 30px rgba(0,0,0,0.5)',
+                        ? '0 20px 50px rgba(181,26,43,0.5), inset 0 2px 12px rgba(255,255,255,0.3)'
+                        : '0 8px 20px rgba(0,0,0,0.5)',
                     }}
                   />
                   {/* glossy glass highlight on the plate */}

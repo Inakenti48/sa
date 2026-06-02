@@ -46,7 +46,7 @@ export default function App() {
   const count = cart.reduce((s, i) => s + i.qty, 0)
 
   return (
-    <div className={`relative min-h-screen transition-colors duration-700 ${
+    <div className={`relative min-h-screen overflow-x-hidden transition-colors duration-700 ${
       theme === 'dark' ? 'theme-dark' : 'theme-light'
     }`}>
       <Background theme={theme} />

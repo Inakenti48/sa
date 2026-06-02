@@ -13,7 +13,7 @@ export default function PullCord({ theme, toggleTheme }) {
   // Elastic spring to make the cord wire bend and snap like rubber/metal cord!
   const springY = useSpring(dragY, { stiffness: 350, damping: 14 })
 
-  // Cord line height expands as you pull (made base length 240px instead of 120px!)
+  // Cord line height expands as you pull (made base length 240px!)
   const cordHeight = useTransform(springY, (y) => 240 + y)
 
   function onDragStart() {
@@ -62,6 +62,23 @@ export default function PullCord({ theme, toggleTheme }) {
 
   return (
     <div className="fixed top-0 right-6 z-[90] flex flex-col items-center select-none pointer-events-none md:right-10">
+      {/* String/wire leading to the DBH Pendant */}
+      <svg
+        width="4"
+        style={{ height: cordHeight }}
+        className="transition-all duration-75"
+      >
+        <motion.line
+          x1="2"
+          y1="0"
+          x2="2"
+          y2="100%"
+          stroke={isDark ? '#FFA586' : '#242F49'}
+          strokeWidth="2.5"
+          className="transition-colors duration-500"
+        />
+      </svg>
+
       {/* Interactive pulling assembly */}
       <motion.div
         drag="y"
@@ -72,26 +89,9 @@ export default function PullCord({ theme, toggleTheme }) {
         onDragEnd={onDragEnd}
         onClick={handleToggleClick}
         style={{ y: dragY }}
-        className="pointer-events-auto flex flex-col items-center cursor-pointer group"
+        className="pointer-events-auto flex flex-col items-center cursor-pointer group -mt-1"
       >
-        {/* String/wire leading to the DBH Pendant */}
-        <svg
-          width="4"
-          style={{ height: cordHeight }}
-          className="transition-all duration-75"
-        >
-          <motion.line
-            x1="2"
-            y1="0"
-            x2="2"
-            y2="100%"
-            stroke={isDark ? '#FFA586' : '#242F49'}
-            strokeWidth="2.5"
-            className="transition-colors duration-500"
-          />
-        </svg>
-
-        {/* DBH Pendant Designer Lamp */}
+        {/* DBH Pendant Designer Lamp Container (widened to 240px to fit volumetric light cone) */}
         <motion.div
           animate={{
             scale: pulled ? [1, 0.92, 1.04, 1] : 1,
@@ -99,14 +99,14 @@ export default function PullCord({ theme, toggleTheme }) {
             y: pulled ? [0, 8, -4, 0] : 0,
           }}
           transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="relative h-[84px] w-[74px]"
+          className="relative h-[340px] w-[240px]"
         >
           {svgIcon(isDark, pulled)}
         </motion.div>
       </motion.div>
 
       {/* Guide label */}
-      <span className="mt-4 text-[9px] font-700 uppercase tracking-widest text-theme-muted writing-mode-vertical" style={{ writingMode: 'vertical-rl' }}>
+      <span className="text-[9px] font-700 uppercase tracking-widest text-theme-muted writing-mode-vertical" style={{ writingMode: 'vertical-rl' }}>
         КЛИКНИ ДЛЯ СМЕНЫ РЕЖИМА
       </span>
     </div>
@@ -116,19 +116,18 @@ export default function PullCord({ theme, toggleTheme }) {
 function svgIcon(isDark, pulled) {
   return (
     <svg
-      width="74"
-      height="84"
-      viewBox="0 0 74 84"
+      width="240"
+      height="340"
+      viewBox="0 0 240 340"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
     >
       <defs>
         {/* Matte-Black Dome Metallic gradient */}
-        <radialGradient id="shade-grad" cx="40%" cy="30%" r="65%">
+        <radialGradient id="shade-grad" cx="48%" cy="30%" r="65%">
           <stop offset="0%" stopColor="#4B5563" />
           <stop offset="50%" stopColor="#1F2937" />
-          <stop offset="100%" stopColor="#0F172A" />
+          <stop offset="100%" stopColor="#0B0F19" />
         </radialGradient>
 
         {/* Polished Brass/Gold Collar connector */}
@@ -155,20 +154,43 @@ function svgIcon(isDark, pulled) {
           <stop offset="100%" stopColor="#94A3B8" />
         </radialGradient>
 
+        {/* Volumetric Light Beam Gradient (Downward fading cone of light) */}
+        <linearGradient id="light-beam-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FCD34D" stopOpacity="0.4" />
+          <stop offset="30%" stopColor="#F59E0B" stopOpacity="0.18" />
+          <stop offset="70%" stopColor="#F59E0B" stopOpacity="0.04" />
+          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+        </linearGradient>
+
         {/* Intense radial glow for Dark mode */}
         <filter id="glow-blur" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="8" result="blur" />
           <feComposite in="SourceGraphic" in2="blur" operator="over" />
         </filter>
+
+        {/* Smoky blur filter for soft volumetric light cone edges */}
+        <filter id="beam-blur" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="10" />
+        </filter>
       </defs>
 
-      {/* Brass collar pipe stem */}
-      <rect x="34" y="0" width="6" height="15" rx="1.5" fill="url(#brass)" />
+      {/* Volumetric Cone / Triangle of Light (Only in Dark mode, projecting downward) */}
+      {isDark && (
+        <polygon
+          points="103,51 137,51 225,320 15,320"
+          fill="url(#light-beam-grad)"
+          filter="url(#beam-blur)"
+          className="transition-opacity duration-700"
+        />
+      )}
+
+      {/* Brass collar pipe stem (Centered at x=120) */}
+      <rect x="117" y="0" width="6" height="15" rx="1.5" fill="url(#brass)" />
 
       {/* Sphere glow behind the bulb (Only in dark mode) */}
       {isDark && (
         <circle
-          cx="37"
+          cx="120"
           cy="51"
           r="16"
           fill="#FCD34D"
@@ -179,7 +201,7 @@ function svgIcon(isDark, pulled) {
 
       {/* Frosted Glass Bulb peeking out slightly from underneath */}
       <circle
-        cx="37"
+        cx="120"
         cy="51"
         r="17"
         fill={isDark ? 'url(#glass-dark)' : 'url(#glass-light)'}
@@ -190,17 +212,17 @@ function svgIcon(isDark, pulled) {
 
       {/* Matte-Black Dome Bell Shade */}
       {/* Top collar flange */}
-      <path d="M 27 15 H 47 V 24 H 27 Z" fill="url(#shade-grad)" />
-      {/* Main bell dome curve */}
+      <path d="M 110 15 H 130 V 24 H 110 Z" fill="url(#shade-grad)" />
+      {/* Main bell dome curve (re-centered at x=120) */}
       <path
-        d="M 27 24 H 47 V 26 C 58 26 67 33 67 50 H 7 C 7 33 16 26 27 26 Z"
+        d="M 110 24 H 130 V 26 C 141 26 150 33 150 50 H 90 C 90 33 99 26 110 26 Z"
         fill="url(#shade-grad)"
         stroke="rgba(255,255,255,0.06)"
         strokeWidth="0.5"
       />
       {/* Bottom rim specular edge highlight */}
       <path
-        d="M 7 50 H 67"
+        d="M 90 50 H 150"
         stroke={isDark ? 'rgba(255,165,134,0.15)' : 'rgba(255,255,255,0.25)'}
         strokeWidth="1.5"
         opacity="0.8"

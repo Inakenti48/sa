@@ -71,17 +71,6 @@ export default function CatalogMenu({ active, setActive, cartCount, onCartClick,
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          {/* Theme Toggle Button */}
-          <button
-            onClick={toggleTheme}
-            className={`grid h-10 w-10 place-items-center rounded-2xl glass text-lg transition duration-500 hover:scale-105 ${
-              isDark ? 'text-yellow-400' : 'text-indigo-600'
-            }`}
-            title={isDark ? "Светлая тема" : "Темная тема"}
-          >
-            {isDark ? '☀️' : '🌙'}
-          </button>
-
           <button
             onClick={onCartClick}
             className="relative grid h-10 px-3 place-items-center rounded-2xl bg-gradient-to-br from-peach to-crimson font-600 text-ink-900 transition active:scale-95"

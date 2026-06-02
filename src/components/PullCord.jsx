@@ -8,7 +8,7 @@ export default function PullCord({ theme, toggleTheme }) {
   // Drag coordinates and dynamics
   const dragY = useMotionValue(0)
   // Elastic spring to make the cord wire bend and snap like rubber/metal cord!
-  const springY = useSpring(dragY, { stiffness: 350, damping: 15 })
+  const springY = useSpring(dragY, { stiffness: 350, damping: 14 })
 
   // Cord line height expands as you pull
   const cordHeight = useTransform(springY, (y) => 120 + y)
@@ -19,7 +19,7 @@ export default function PullCord({ theme, toggleTheme }) {
       setPulled(true)
       toggleTheme()
       // Snap back animation helper
-      setTimeout(() => setPulled(false), 400)
+      setTimeout(() => setPulled(false), 450)
     }
   }
 
@@ -35,7 +35,7 @@ export default function PullCord({ theme, toggleTheme }) {
         style={{ y: dragY }}
         className="pointer-events-auto flex flex-col items-center cursor-row-resize group"
       >
-        {/* String/wire leading to the lamp */}
+        {/* String/wire leading to the DBH Pendant */}
         <svg
           width="4"
           style={{ height: cordHeight }}
@@ -47,56 +47,130 @@ export default function PullCord({ theme, toggleTheme }) {
             x2="2"
             y2="100%"
             stroke={isDark ? '#FFA586' : '#242F49'}
-            strokeWidth="2"
-            strokeDasharray="2 2"
+            strokeWidth="2.5"
             className="transition-colors duration-500"
           />
         </svg>
 
-        {/* Small mounting socket cap */}
-        <div className={`h-2.5 w-4 rounded-t-md transition-colors duration-500 ${
-          isDark ? 'bg-[#384358]' : 'bg-[#FFA586]'
-        }`} />
-
-        {/* Hanging bulb/pendant lamp - Liquid Glass style */}
+        {/* DBH Pendant Designer Lamp */}
         <motion.div
           animate={{
-            scale: pulled ? [1, 0.88, 1.05, 1] : 1,
-            rotate: pulled ? [0, -6, 6, -3, 0] : 0,
+            scale: pulled ? [1, 0.92, 1.04, 1] : 1,
+            rotate: pulled ? [0, -12, 10, -5, 2, 0] : 0,
+            y: pulled ? [0, 8, -4, 0] : 0,
           }}
-          transition={{ duration: 0.4 }}
-          className={`glass relative flex h-14 w-14 items-center justify-center rounded-full border shadow-lg transition-all duration-500 ${
-            isDark
-              ? 'border-peach/35 bg-gradient-to-br from-peach/20 to-transparent shadow-peach/30'
-              : 'border-indigo-500/25 bg-gradient-to-br from-indigo-500/10 to-transparent shadow-indigo-400/20'
-          }`}
-          style={{
-            boxShadow: isDark
-              ? '0 10px 25px rgba(255, 165, 134, 0.45), inset 0 2px 8px rgba(255, 255, 255, 0.25)'
-              : '0 10px 25px rgba(99, 102, 241, 0.2), inset 0 2px 8px rgba(255, 255, 255, 0.6)'
-          }}
+          transition={{ duration: 0.7, ease: 'easeOut' }}
+          className="relative h-[84px] w-[74px]"
         >
-          {/* Bulb filament glow */}
-          <div className={`absolute inset-3 rounded-full blur-[8px] transition-all duration-500 ${
-            isDark ? 'bg-peach/60 opacity-100 scale-110' : 'bg-transparent opacity-0 scale-75'
-          }`} />
-
-          {/* Icon (Sun/Moon representing light/dark state) */}
-          <span className="relative z-10 text-2xl transition-transform duration-500 group-hover:scale-110">
-            {isDark ? '☀️' : '🌙'}
-          </span>
-
-          {/* Tiny pulling ring bead at the bottom */}
-          <div className={`absolute bottom-[-10px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full transition-colors duration-500 ${
-            isDark ? 'bg-peach' : 'bg-indigo-500'
-          }`} />
+          {svgIcon(isDark, pulled)}
         </motion.div>
       </motion.div>
 
-      {/* Guide label that fades out */}
+      {/* Guide label */}
       <span className="mt-4 text-[9px] font-700 uppercase tracking-widest text-theme-muted writing-mode-vertical" style={{ writingMode: 'vertical-rl' }}>
         ТЯНИ ДЛЯ СМЕНЫ ТЕМЫ
       </span>
     </div>
+  )
+}
+
+function svgIcon(isDark, pulled) {
+  // Glow filter and shadow intensity depends on active state
+  const bulbGlow = isDark
+    ? 'rgba(255, 165, 134, 0.8)'
+    : 'rgba(255, 255, 255, 0.25)'
+
+  return (
+    <svg
+      width="74"
+      height="84"
+      viewBox="0 0 74 84"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="drop-shadow-[0_12px_24px_rgba(0,0,0,0.4)]"
+    >
+      <defs>
+        {/* Matte-Black Dome Metallic gradient */}
+        <radialGradient id="shade-grad" cx="40%" cy="30%" r="65%">
+          <stop offset="0%" stopColor="#4B5563" />
+          <stop offset="50%" stopColor="#1F2937" />
+          <stop offset="100%" stopColor="#0F172A" />
+        </radialGradient>
+
+        {/* Polished Brass/Gold Collar connector */}
+        <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#B45309" />
+          <stop offset="35%" stopColor="#FBBF24" />
+          <stop offset="70%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#92400E" />
+        </linearGradient>
+
+        {/* Dark theme: warm glowing sunset golden-white bulb */}
+        <radialGradient id="glass-dark" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="30%" stopColor="#FFFBEB" />
+          <stop offset="65%" stopColor="#FCD34D" />
+          <stop offset="90%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </radialGradient>
+
+        {/* Light theme: soft cool moonish white/silver glass bulb */}
+        <radialGradient id="glass-light" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="60%" stopColor="#E2E8F0" />
+          <stop offset="100%" stopColor="#94A3B8" />
+        </radialGradient>
+
+        {/* Intense radial glow for Dark mode */}
+        <filter id="glow-blur" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="8" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+      </defs>
+
+      {/* Brass collar pipe stem */}
+      <rect x="34" y="0" width="6" height="15" rx="1.5" fill="url(#brass)" />
+
+      {/* Sphere glow behind the bulb (Only in dark mode) */}
+      {isDark && (
+        <circle
+          cx="37"
+          cy="51"
+          r="16"
+          fill="#FCD34D"
+          opacity="0.65"
+          filter="url(#glow-blur)"
+        />
+      )}
+
+      {/* Frosted Glass Bulb peeking out slightly from underneath */}
+      <circle
+        cx="37"
+        cy="51"
+        r="17"
+        fill={isDark ? 'url(#glass-dark)' : 'url(#glass-light)'}
+        stroke={isDark ? 'rgba(251,191,36,0.3)' : 'rgba(255,255,255,0.6)'}
+        strokeWidth="0.5"
+        className="transition-all duration-500"
+      />
+
+      {/* Matte-Black Dome Bell Shade */}
+      {/* Top collar flange */}
+      <path d="M 27 15 H 47 V 24 H 27 Z" fill="url(#shade-grad)" />
+      {/* Main bell dome curve */}
+      <path
+        d="M 27 24 H 47 V 26 C 58 26 67 33 67 50 H 7 C 7 33 16 26 27 26 Z"
+        fill="url(#shade-grad)"
+        stroke="rgba(255,255,255,0.06)"
+        strokeWidth="0.5"
+      />
+      {/* Bottom rim specular edge highlight */}
+      <path
+        d="M 7 50 H 67"
+        stroke={isDark ? 'rgba(255,165,134,0.15)' : 'rgba(255,255,255,0.25)'}
+        strokeWidth="1.5"
+        opacity="0.8"
+      />
+    </svg>
   )
 }

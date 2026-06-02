@@ -159,6 +159,50 @@ export default function DishCarousel({ onAdd }) {
     snapToIndex(targetIndex)
   }
 
+  const scrollTimeoutRef = useRef(null)
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY
+
+    const handleScroll = () => {
+      // If the user is dragging manually or hovering, don't let window scroll override
+      if (state.current.isDragging) return
+
+      const currentScrollY = window.scrollY
+      const diff = currentScrollY - lastScrollY
+      lastScrollY = currentScrollY
+
+      // Skip tiny scroll jitters
+      if (Math.abs(diff) < 0.5) return
+
+      // Adjust rotation: scrolling down rotates clockwise, up rotates counter-clockwise
+      const targetRot = state.current.rotation - diff * 0.16
+
+      if (autoTween.current) autoTween.current.kill()
+
+      state.current.rotation = targetRot
+      if (ringRef.current) {
+        gsap.set(ringRef.current, { rotateY: targetRot })
+      }
+      setIndex(getIndexForRotation(targetRot))
+
+      // Clear existing snap timeout
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current)
+
+      // Snap smoothly to the nearest dish once scrolling finishes
+      scrollTimeoutRef.current = setTimeout(() => {
+        const nearestIndex = getIndexForRotation(state.current.rotation)
+        snapToIndex(nearestIndex)
+      }, 150)
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current)
+    }
+  }, [n, theta])
+
   useEffect(() => {
     startAutoScroll()
 

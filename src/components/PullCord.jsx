@@ -13,8 +13,8 @@ export default function PullCord({ theme, toggleTheme }) {
   // Spring-based elastic cord wire stretching
   const springY = useSpring(dragY, { stiffness: 350, damping: 14 })
 
-  // Cord line height expands as you pull (made base length 340px for longer vertical reach!)
-  const cordHeight = useTransform(springY, (y) => 340 + y)
+  // Cord line height expands as you pull (made base length 450px for longer vertical reach!)
+  const cordHeight = useTransform(springY, (y) => 450 + y * 1.6)
 
   // Mouse hover sway tracking
   const mouseSwayRotate = useMotionValue(0)
@@ -26,7 +26,7 @@ export default function PullCord({ theme, toggleTheme }) {
 
   function onDragEnd(event, info) {
     isDraggingRef.current = false
-    if (info.offset.y > 45) {
+    if (info.offset.y > 60) {
       setPulled(true)
       toggleTheme()
       setTimeout(() => setPulled(false), 450)
@@ -39,19 +39,19 @@ export default function PullCord({ theme, toggleTheme }) {
     setAnimating(true)
     setPulled(true)
 
-    // Stage 1: Auto pull down to 70px
-    animate(dragY, 70, {
+    // Stage 1: Auto pull down to 110px with a heavy, stretchier elastic pull
+    animate(dragY, 110, {
       type: 'spring',
-      stiffness: 280,
-      damping: 12,
+      stiffness: 120, // Lower stiffness for slower, more physical stretching
+      damping: 18,    // Smooth and deliberate
       onComplete: () => {
         toggleTheme()
 
         // Stage 2: Snaps/recoils back elastic-style to 0
         animate(dragY, 0, {
           type: 'spring',
-          stiffness: 320,
-          damping: 10,
+          stiffness: 280,
+          damping: 15,
           onComplete: () => {
             setPulled(false)
             setAnimating(false)
@@ -109,7 +109,7 @@ export default function PullCord({ theme, toggleTheme }) {
       {/* Interactive pulling assembly */}
       <motion.div
         drag="y"
-        dragConstraints={{ top: 0, bottom: 85 }}
+        dragConstraints={{ top: 0, bottom: 130 }}
         dragElastic={0.4}
         dragTransition={{ bounceStiffness: 400, bounceDamping: 18 }}
         onDragStart={onDragStart}
